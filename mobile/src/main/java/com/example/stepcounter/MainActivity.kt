@@ -77,6 +77,12 @@ fun PhoneCompanionApp() {
             }
             Spacer(modifier = Modifier.height(16.dp))
 
+            Text(
+                text = stepsGoal.toString(),
+                style = MaterialTheme.typography.headlineSmall
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
             Button(
                 onClick = { stepsGoal += 500 }
             ) {

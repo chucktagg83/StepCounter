@@ -41,16 +41,20 @@ import androidx.wear.compose.material3.Text
 
 
 @Composable
-fun WearFitnessApp(heartRateSensorValue: Int, hasHeartRateSensor: Boolean) {
+fun WearFitnessApp(heartRateSensorValue: Int, hasHeartRateSensor: Boolean, stepsGoalFromPhone: Int) {
     val navController = rememberNavController()
     val context = LocalContext.current
 
     var steps by remember { mutableIntStateOf(30) }
     var calories by remember { mutableIntStateOf(25) }
-    var stepsGoal by remember { mutableIntStateOf(10000) }
     var caloriesGoal by remember { mutableIntStateOf(500) }
-
     var manualHeartRate by remember { mutableIntStateOf(72)}
+    var displayedStepsGoal by remember  { mutableIntStateOf(stepsGoalFromPhone)}
+
+    LaunchedEffect(stepsGoalFromPhone){
+        displayedStepsGoal = stepsGoalFromPhone
+    }
+
     val displayedHeartRate = if (hasHeartRateSensor) heartRateSensorValue else manualHeartRate
 
     // NOTIFICATIONS
@@ -94,7 +98,7 @@ fun WearFitnessApp(heartRateSensorValue: Int, hasHeartRateSensor: Boolean) {
                 DailyProgressScreen(
                     steps = steps,
                     calories = calories,
-                    stepsGoal = stepsGoal,
+                    stepsGoal = displayedStepsGoal,
                     caloriesGoal = caloriesGoal,
                     onAddStep = { steps++; calories++ }
                 )
@@ -109,10 +113,10 @@ fun WearFitnessApp(heartRateSensorValue: Int, hasHeartRateSensor: Boolean) {
             }
             composable("goals") {
                 ModifyGoalScreen(
-                    stepsGoal = stepsGoal,
+                    stepsGoal = displayedStepsGoal,
                     caloriesGoal = caloriesGoal,
-                    onDecreaseStepsGoal = { stepsGoal -= 500 },
-                    onIncreaseStepsGoal = { stepsGoal += 500 },
+                    onDecreaseStepsGoal = { displayedStepsGoal -= 500 },
+                    onIncreaseStepsGoal = { displayedStepsGoal += 500 },
                     onDecreaseCaloriesGoal = { caloriesGoal -= 50 },
                     onIncreaseCaloriesGoal = { caloriesGoal += 50 }
                 )
