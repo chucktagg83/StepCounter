@@ -11,42 +11,67 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.Modifier
+import com.example.shared.`data`.FirebaseRepository
+
 
 class MainActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        val repository = FirebaseRepository()
         setContent {
+            val widthSizeClass = calculateWindowSizeClass(this).widthSizeClass
             MaterialTheme {
-                PhoneCompanionApp()
+                PhoneCompanionApp(
+                    repository = repository,
+                    widthSizeClass = widthSizeClass
+                )
             }
         }
     }
 }
 
 @Composable
-fun PhoneCompanionApp() {
+fun PhoneCompanionApp(repository: FirebaseRepository, widthSizeClass: WindowWidthSizeClass) {
     val context = LocalContext.current
     var stepsGoal by remember {mutableIntStateOf(10000) }
     var sendStatus by remember {mutableStateOf("Not sent")}
 
+    DisposableEffect(repository) {
+        val listenerRegistration = repository.listenToFitnessData(
+            onDataChanged = { fitnessData ->
+                stepsGoal = fitnessData.dailyGoal.toInt()
+                sendStatus = "Goal received from Firebase: $stepsGoal"
+            },
+            onError = { exception ->
+                sendStatus = "Firebase listener error: " + (exception.message ?: "Unknown error")
+            }
+        )
+        onDispose { listenerRegistration.remove() }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(12.dp),
+            .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -104,6 +129,19 @@ fun PhoneCompanionApp() {
         ) {
             Text("Send to Watch")
         }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(onClick = {
+            sendStatus = "Saving to Firebase..."
+            repository.updateDailyGoal(
+                dailyGoal = stepsGoal.toLong(),
+                onSuccess = { sendStatus = "Saved $stepsGoal in Firebase"},
+                onError = { exception ->
+                    sendStatus = "Firebase error: " + (exception.message ?: "Unknown error")
+                }
+            )
+        }) { Text("Save to Firebase") }
+
         Text(text = "Status: $sendStatus")
     }
 }

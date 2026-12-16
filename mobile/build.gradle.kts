@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -54,4 +55,11 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.play.services.wearable)
     implementation("com.google.android.material:material:1.12.0")
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation(platform("com.google.firebase:firebase-firestore"))
+    implementation(project(":shared"))
+    //implementation(libs.androidx.lifecycle.viewmodel.compose)
+    //implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation("androidx.compose.material3:material3-window-size-class")
+
 }
