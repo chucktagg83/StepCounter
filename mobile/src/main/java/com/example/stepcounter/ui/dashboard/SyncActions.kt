@@ -17,7 +17,8 @@ fun SyncActions(
     sendStatus: String,
     onSendToWatch: () -> Unit,
     onSaveToFirebase: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showStatus: Boolean = true
 ){
     Column(
         modifier = modifier,
@@ -37,11 +38,14 @@ fun SyncActions(
         ) {
             Text("Send to Firebase")
         }
-        Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "Status: $sendStatus",
-            style = MaterialTheme.typography.bodyLarge
-        )
+        if (showStatus) {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Status: $sendStatus",
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
     }
 }

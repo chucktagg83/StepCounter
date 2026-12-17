@@ -8,20 +8,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.shared.model.FitnessData
 
 @Composable
 fun WideDashboard(
     stepsGoal: Int,
     sendStatus: String,
     layoutLabel: String,
+    cloudData: FitnessData?,
     onDecrease: () -> Unit,
     onIncrease: () -> Unit,
     onSendToWatch: () -> Unit,
-    onSaveToFirebase: () -> Unit
+    onSaveToFirebase: () -> Unit,
+    extraEditorContent: @Composable () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -39,19 +43,22 @@ fun WideDashboard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(32.dp)
         ) {
-            GoalStepper(
+            GoalEditorPane(
                 stepsGoal = stepsGoal,
+                sendStatus = sendStatus,
+                showStatusHere = false,
                 onDecrease = onDecrease,
                 onIncrease = onIncrease,
-                largeNumber = false
-            )
-            SyncActions(
-                sendStatus = sendStatus,
                 onSendToWatch = onSendToWatch,
                 onSaveToFirebase = onSaveToFirebase,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 24.dp)
+                modifier = Modifier.weight(0.55f),
+                extraContent = extraEditorContent
+            )
+            VerticalDivider()
+            DashboardInfoPane(
+                sendStatus = sendStatus,
+                cloudData = cloudData,
+                modifier = Modifier.weight(0.45f)
             )
         }
     }

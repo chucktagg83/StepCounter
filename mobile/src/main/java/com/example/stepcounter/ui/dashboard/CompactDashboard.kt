@@ -34,19 +34,14 @@ fun CompactDashboard(
             text = "Layout: $layoutLabel",
             style = MaterialTheme.typography.labelLarge
         )
-        GoalStepper(
+        GoalEditorPane(
             stepsGoal = stepsGoal,
+            sendStatus = sendStatus,
+            showStatusHere = true,
             onDecrease = onDecrease,
             onIncrease = onIncrease,
-            largeNumber = false
-        )
-        SyncActions(
-            sendStatus = sendStatus,
             onSendToWatch = onSendToWatch,
-            onSaveToFirebase = onSaveToFirebase,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 24.dp)
+            onSaveToFirebase = onSaveToFirebase
         )
     }
 }

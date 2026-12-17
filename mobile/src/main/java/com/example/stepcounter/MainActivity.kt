@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.shared.`data`.FirebaseRepository
+import com.example.stepcounter.ui.dashboard.PhoneCompanionApp
 
 
 class MainActivity : ComponentActivity() {
@@ -46,102 +47,5 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
-    }
-}
-
-@Composable
-fun PhoneCompanionApp(repository: FirebaseRepository, widthSizeClass: WindowWidthSizeClass) {
-    val context = LocalContext.current
-    var stepsGoal by remember {mutableIntStateOf(10000) }
-    var sendStatus by remember {mutableStateOf("Not sent")}
-
-    DisposableEffect(repository) {
-        val listenerRegistration = repository.listenToFitnessData(
-            onDataChanged = { fitnessData ->
-                stepsGoal = fitnessData.dailyGoal.toInt()
-                sendStatus = "Goal received from Firebase: $stepsGoal"
-            },
-            onError = { exception ->
-                sendStatus = "Firebase listener error: " + (exception.message ?: "Unknown error")
-            }
-        )
-        onDispose { listenerRegistration.remove() }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Wear Fitness",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text(
-            text = "Steps Goal",
-            style = MaterialTheme.typography.titleMedium
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ){
-            Button(
-                onClick = {
-                    if (stepsGoal > 500) {
-                        stepsGoal -= 500
-                    }
-                }
-            ) {
-                Text("-")
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = stepsGoal.toString(),
-                style = MaterialTheme.typography.headlineSmall
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = { stepsGoal += 500 }
-            ) {
-                Text("+")
-            }
-        }
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Button(
-            onClick = {
-                sendStatus = "Sending..."
-                sendStepsGoalToWatch(
-                    context = context,
-                    stepsGoal = stepsGoal,
-                    onSuccess = { ;sendStatus = "Sent $stepsGoal to the Watch"},
-                    onError = { errorMessage -> sendStatus = "Error: $errorMessage"}
-                )
-            }
-        ) {
-            Text("Send to Watch")
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Button(onClick = {
-            sendStatus = "Saving to Firebase..."
-            repository.updateDailyGoal(
-                dailyGoal = stepsGoal.toLong(),
-                onSuccess = { sendStatus = "Saved $stepsGoal in Firebase"},
-                onError = { exception ->
-                    sendStatus = "Firebase error: " + (exception.message ?: "Unknown error")
-                }
-            )
-        }) { Text("Save to Firebase") }
-
-        Text(text = "Status: $sendStatus")
     }
 }
